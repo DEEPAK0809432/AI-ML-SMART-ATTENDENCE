@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Register Student - AttendAI{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">Register New Student</h2>
+
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Roll Number</label>
+                <input type="text" class="form-control" name="roll_no" placeholder="e.g. ADS001" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-control" name="name" placeholder="e.g. Deepak" required>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Department</label>
+                    <input type="text" class="form-control" name="department" placeholder="e.g. AI&DS">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Semester</label>
+                    <input type="text" class="form-control" name="semester" placeholder="e.g. V">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Section</label>
+                    <input type="text" class="form-control" name="section" placeholder="e.g. A">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Phone</label>
+                    <input type="text" class="form-control" name="phone">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Register &amp; Continue to Photo Capture</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

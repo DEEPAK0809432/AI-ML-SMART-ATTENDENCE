@@ -1,0 +1,10 @@
+venv/
+.venv/
+python-installer.exe
+dataset/
+trained_model/
+notebooks/
+database/
+*.db
+*.pkl
+*.onnx

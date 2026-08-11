@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}Attendance Reports - AttendAI{% endblock %}
+{% block content %}
+
+<h1 class="page-title">&#128202; Attendance Reports</h1>
+
+<!-- Filter Panel -->
+<div class="filter-panel">
+  <form method="GET" id="filterForm">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label">Start Date</label>
+        <input type="date" name="start_date" value="{{ start_date }}" class="form-control" id="start_date">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">End Date</label>
+        <input type="date" name="end_date" value="{{ end_date }}" class="form-control" id="end_date">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Department</label>
+        <select name="dept" class="form-select">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d }}" {% if dept == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Semester</label>
+        <select name="sem" class="form-select">
+          <option value="">All Semesters</option>
+          {% for s in semesters %}
+            <option value="{{ s }}" {% if sem == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Section</label>
+        <select name="sec" class="form-select">
+          <option value="">All Sections</option>
+          {% for s in sections %}
+            <option value="{{ s }}" {% if sec == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2 align-items-end">
+        <button type="submit" class="btn btn-primary px-3 w-100">Filter</button>
+      </div>
+      <div class="col-md-2 d-flex gap-2 align-items-end">
+        <a href="{{ url_for('attendance_export', start_date=start_date, end_date=end_date, dept=dept, sem=sem, sec=sec) }}"
+           class="btn btn-success px-3 w-100">
+          &#11123; Export
+        </a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Summary Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-indigo">
+      <p>Total Students</p>
+      <h2>{{ total_students }}</h2>
+      <div class="icon">&#127979;</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-amber">
+      <p>Days in Range</p>
+      <h2>{{ unique_dates | length }}</h2>
+      <div class="icon">&#128197;</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-green">
+      <p>Present Marks</p>
+      <h2>{{ total_present_marks }}</h2>
+      <div class="icon">&#10004;</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card {% if overall_pct >= 75 %}stat-green{% elif overall_pct >= 50 %}stat-amber{% else %}stat-red{% endif %}">
+      <p>Overall Attendance</p>
+      <h2>{{ overall_pct }}%</h2>
+      <div class="icon">&#128200;</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+{% if trend_data %}
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="chart-card">
+      <div class="section-heading">Attendance Trend</div>
+      <canvas id="trendChart" height="100"></canvas>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="chart-card h-100">
+      <div class="section-heading">Overall Breakdown</div>
+      <canvas id="donutChart" height="190"></canvas>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Attendance Matrix Grid -->
+<div class="section-heading">Student Attendance Matrix</div>
+{% if grid_rows %}
+<div class="table-wrapper table-scroll mb-4">
+  <table class="table table-hover" id="attendanceTable">
+    <thead>
+      <tr>
+        <th style="min-width:100px">Roll No</th>
+        <th style="min-width:150px">Name</th>
+        <th style="min-width:120px">Department</th>
+        <th style="min-width:80px">Sem</th>
+        <th style="min-width:80px">Sec</th>
+        {% for d in unique_dates %}
+          <th style="min-width:90px">{{ d[5:] }}</th>  {# Show MM-DD only #}
+        {% endfor %}
+        <th style="min-width:80px">Attended</th>
+        <th style="min-width:80px">Total</th>
+        <th style="min-width:90px">Percentage</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in grid_rows %}
+      <tr>
+        <td><strong>{{ row.roll_no }}</strong></td>
+        <td>{{ row.name }}</td>
+        <td>{{ row.dept or '—' }}</td>
+        <td>{{ row.sem or '—' }}</td>
+        <td>{{ row.sec or '—' }}</td>
+        {% for present in row.days %}
+          <td><span class="att-cell-{{ 'p' if present else 'a' }}">{{ 'P' if present else 'A' }}</span></td>
+        {% endfor %}
+        <td class="text-center fw-bold">{{ row.attended }}</td>
+        <td class="text-center text-muted">{{ row.total }}</td>
+        <td class="text-center">
+          <span class="pct-pill {% if row.pct >= 75 %}pct-high{% elif row.pct >= 50 %}pct-medium{% else %}pct-low{% endif %}">
+            {{ row.pct }}%
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Daily Detail Records -->
+{% if records %}
+<div class="section-heading mt-4">Daily Detail Log</div>
+<div class="table-wrapper table-scroll">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Period</th>
+        <th>Roll No</th>
+        <th>Name</th>
+        <th>Department</th>
+        <th>Semester</th>
+        <th>Section</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td><strong>{{ r.date }}</strong></td>
+        <td>{{ r.time }}</td>
+        <td>{{ r.period }}</td>
+        <td>{{ r.roll_no }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.department or '—' }}</td>
+        <td>{{ r.semester or '—' }}</td>
+        <td>{{ r.section or '—' }}</td>
+        <td><span class="badge-present">{{ r.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+  <div class="icon">&#128202;</div>
+  <p class="fw-semibold">No attendance records found for the selected range.</p>
+  <p class="small">Try adjusting the date range or filters above, or start a Live Attendance session.</p>
+  <a href="{{ url_for('attendance_live') }}" class="btn btn-primary mt-2">Start Live Attendance</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const trendLabels = {{ trend_data | map(attribute='date') | list | tojson }};
+const trendValues = {{ trend_data | map(attribute='rate') | list | tojson }};
+const totalPresent = {{ total_present_marks }};
+const totalAbsent  = {{ total_absent_marks }};
+
+// Trend Line Chart
+const trendCtx = document.getElementById('trendChart');
+if (trendCtx && trendLabels.length > 0) {
+  new Chart(trendCtx.getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: trendLabels,
+      datasets: [{
+        label: 'Attendance %',
+        data: trendValues,
+        borderColor: '#4f46e5',
+        backgroundColor: 'rgba(79,70,229,0.10)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#4f46e5',
+        pointRadius: 5,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: ctx => `Attendance: ${ctx.raw}%` }
+        }
+      },
+      scales: {
+        y: {
+          min: 0, max: 100,
+          ticks: { callback: v => v + '%' },
+          grid: { color: 'rgba(0,0,0,.05)' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// Donut Chart
+const donutCtx = document.getElementById('donutChart');
+if (donutCtx) {
+  new Chart(donutCtx.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Present', 'Absent'],
+      datasets: [{
+        data: [totalPresent, totalAbsent],
+        backgroundColor: ['#059669', '#dc2626'],
+        borderWidth: 0,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '68%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 13 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const total = totalPresent + totalAbsent;
+              const pct = total ? ((ctx.raw / total) * 100).toFixed(1) : 0;
+              return `${ctx.label}: ${ctx.raw} (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+</script>
+{% endblock %}

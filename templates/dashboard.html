@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AttendAI{% endblock %}
+{% block content %}
+
+<h1 class="page-title">&#9632; Dashboard</h1>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-indigo">
+      <p>Total Students</p>
+      <h2 id="stat-total">--</h2>
+      <div class="icon">&#127979;</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-green">
+      <p>Present</p>
+      <h2 id="stat-present">--</h2>
+      <div class="icon">&#10004;</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-red">
+      <p>Absent</p>
+      <h2 id="stat-absent">--</h2>
+      <div class="icon">&#10006;</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-amber">
+      <p>Attendance %</p>
+      <h2 id="stat-percent">--</h2>
+      <div class="icon">&#128200;</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts + Recent -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="chart-card">
+      <div class="section-heading">Today's Period: <strong id="stat-period">--</strong></div>
+      <canvas id="periodChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">&#128337; Recent Attendance</div>
+      <ul class="list-group list-group-flush" id="recent-list">
+        <li class="list-group-item text-muted small">Loading...</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="text-center mt-3">
+  <a href="{{ url_for('attendance_live') }}" class="btn btn-primary btn-lg px-5">
+    &#128249; Open Live Attendance Camera
+  </a>
+  <a href="{{ url_for('attendance_history') }}" class="btn btn-outline-primary btn-lg px-5 ms-3">
+    &#128202; View Reports
+  </a>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - AttendAI{% endblock %}
+
+{% block content %}
+
+<!-- Page Title -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h1 class="page-title mb-0">👥 Manage Users</h1>
+</div>
+
+<!-- Organization Info Card -->
+{% if org %}
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card stat-indigo">
+            <div class="icon">&#127970;</div>
+            <p>Organization Name</p>
+            <h2>{{ org.name }}</h2>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card stat-amber">
+            <div class="icon">&#127991;</div>
+            <p>Organization Type</p>
+            <h2>{{ org.type }}</h2>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Add New User Form Card -->
+<div class="filter-panel mb-4">
+    <h5 class="section-heading">&#43; Add New User</h5>
+    <form action="{{ url_for('auth.add_user') }}" method="POST">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Full Name" required>
+            </div>
+            <div class="col-md-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="user@example.com" required>
+            </div>
+            <div class="col-md-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+            </div>
+            <div class="col-md-3">
+                <label for="role" class="form-label">Role</label>
+                <select class="form-select" id="role" name="role" required>
+                    <option value="" disabled selected>Select Role</option>
+                    <option value="admin">Admin</option>
+                    <option value="staff">Staff</option>
+                </select>
+            </div>
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-primary px-4">Add User</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="table-wrapper">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td class="fw-semibold">{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                    {% if u.role == 'admin' %}
+                        <span class="badge bg-primary text-uppercase" style="font-size: .75rem; border-radius: 999px; padding: .35rem .75rem;">admin</span>
+                    {% else %}
+                        <span class="badge bg-secondary text-uppercase" style="font-size: .75rem; border-radius: 999px; padding: .35rem .75rem;">staff</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    {% if current_user and (u.user_id == current_user.user_id or (current_user.id is defined and u.user_id == current_user.id) or (current_user.email is defined and u.email == current_user.email)) %}
+                        <span class="badge bg-light text-dark border fw-semibold" style="padding: .35rem .75rem; border-radius: 999px;">Current User</span>
+                    {% else %}
+                        <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('{{ u.user_id }}', '{{ u.name }}')">
+                            &#128465; Delete
+                        </button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">
+                    <div class="empty-state">
+                        <div class="icon">&#128101;</div>
+                        <p class="fw-semibold">No users found.</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;border:none;">
+            <div class="modal-header" style="background:#fee2e2;border-radius:14px 14px 0 0;border:none;">
+                <h5 class="modal-title" style="color:#991b1b;font-weight:700;">&#9888; Delete User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding:1.5rem;">
+                <p class="mb-1">Are you sure you want to delete user:</p>
+                <p class="fw-bold fs-5 mb-3" id="deleteUserName" style="color:#1e293b;"></p>
+                <div class="alert alert-danger mb-0" style="border-radius:8px;font-size:.875rem;">
+                    &#9888; This action cannot be undone. The user account will be permanently removed.
+                </div>
+            </div>
+            <div class="modal-footer" style="border:none;padding:1rem 1.5rem;">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST">
+                    <button type="submit" class="btn btn-danger fw-semibold">&#128465; Yes, Delete User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(userId, userName) {
+    document.getElementById('deleteUserName').textContent = userName;
+    document.getElementById('deleteForm').action = '/users/delete/' + encodeURIComponent(userId);
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+{% endblock %}

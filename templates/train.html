@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Train Model - AttendAI{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">Train Face Recognition Model</h2>
+
+<div class="card shadow-sm mb-4" style="max-width: 600px;">
+    <div class="card-body">
+        <p>This scans every folder in <code>dataset/</code>, computes a face embedding
+           for each image, and averages them into one recognition profile per student.</p>
+        <form method="POST" onsubmit="document.getElementById('btn-submit').disabled = true; document.getElementById('btn-text').innerText = 'Training Model...'; document.getElementById('btn-spinner').classList.remove('d-none');">
+            <button id="btn-submit" type="submit" class="btn btn-primary d-flex align-items-center gap-2">
+                <span id="btn-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                <span id="btn-text">Start Training</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+{% if done %}
+<div class="card shadow-sm" style="max-width: 700px;">
+    <div class="card-header">Training Results</div>
+    <table class="table mb-0">
+        <thead>
+            <tr><th>Roll No</th><th>Usable Images</th><th>Total Images</th></tr>
+        </thead>
+        <tbody>
+            {% for row in trained_log %}
+            <tr>
+                <td>{{ row.roll_no }}</td>
+                <td>{{ row.usable }}</td>
+                <td>{{ row.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}

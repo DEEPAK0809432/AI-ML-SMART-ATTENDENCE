@@ -1,0 +1,36 @@
+# Dataset images (large binary files - stored locally only)
+dataset/
+trained_model/embeddings.pkl
+trained_model/*.pkl
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+venv/
+env/
+
+# Notebooks
+notebooks/
+
+# Large binaries
+python-installer.exe
+*.exe
+
+# Attendance exports
+attendance/
+
+# SQLite legacy
+*.db
+
+# OS files
+.DS_Store
+Thumbs.db
